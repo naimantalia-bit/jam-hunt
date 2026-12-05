@@ -67,7 +67,7 @@
     color:var(--ink); padding:9px 26px 10px; border:3px solid var(--ink); border-radius:14px; background:var(--cream); box-shadow:0 5px 0 var(--ink); }
   #toast.show { opacity:1; transform:translate(-50%,0) scale(1) rotate(-2deg); }
   .item { cursor:pointer; }
-  .prop { filter:saturate(.8) brightness(.94) sepia(.12) drop-shadow(0 1px 1px #3d1c5a55); }
+  .prop { filter:saturate(.95) brightness(.98) drop-shadow(0 1.5px 1.5px #3d1c5a70); }
   #leaves { pointer-events:none; }
   .ring { fill:none; stroke:#fdf0cd; stroke-width:5; filter:drop-shadow(0 0 1.5px #2b1620) drop-shadow(0 0 2px #2b1620); pointer-events:none; }
   .hint { fill:none; stroke:#ffd45e; stroke-width:6; filter:drop-shadow(0 0 3px #2b1620); stroke-dasharray:12 8; pointer-events:none; animation:pulse 1s ease-in-out infinite alternate; }
@@ -85,6 +85,8 @@
   .tframe { position:relative; width:min(100vw, 64vh); height:100%; container-type:size; }
   .tframe > * { position:absolute; }
   .logo { top:2cqh; left:3%; width:94%; height:56cqh; object-fit:contain; filter:drop-shadow(0 1.6cqh 2cqh #1b0d33aa); animation:land .8s cubic-bezier(.3,1.6,.5,1) both, bob 3s .8s ease-in-out infinite alternate; }
+  /* the moving logo has spare room around it for the jumps */
+  #logoMotion { top:-7.3cqh; left:-2%; width:104%; height:69cqh; pointer-events:none; animation:land .8s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes land { from { transform:scale(.5); opacity:0 } }
   @keyframes bob { to { translate:0 1cqh } }
   .ttip { top:60cqh; left:6%; right:6%; min-height:8.4cqh; display:flex; align-items:center; justify-content:center; text-align:center; padding:.8cqh 3cqw; font-size:min(2.35cqh,4.2cqw); line-height:1.35;
@@ -145,7 +147,7 @@
   <h1><img src="art/logo.webp" alt="Jam Hunt"></h1>
   <div class="stats">
     <span title="Donuts"><img src="art/front.png" alt="Donuts"> <b id="countS">0</b> / <span id="totalS"></span></span>
-    <span title="Dreidels"><svg class="mini" viewBox="-12 -18 24 34" role="img" aria-label="Dreidels"><g stroke="#2b1620" stroke-width="1.8" stroke-linejoin="round"><rect x="-2.5" y="-17" width="5" height="10" rx="2" fill="#f3d9a4"/><path d="M-10-8H10V6L0 15-10 6Z" fill="#7d55a3"/></g><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">נ</text></svg> <b id="countD">0</b> / <span id="totalD"></span></span>
+    <span title="Dreidels"><svg class="mini" viewBox="-12 -18 24 34" role="img" aria-label="Dreidels"><g stroke="#2b1620" stroke-width="1.8" stroke-linejoin="round"><rect x="-2.5" y="-17" width="5" height="10" rx="2" fill="#fdf0cd"/><path d="M-10-8H10V6L0 15-10 6Z" fill="#7d55a3"/></g><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">נ</text></svg> <b id="countD">0</b> / <span id="totalD"></span></span>
     <span id="time" role="timer" aria-label="Time left">8:00</span>
   </div>
   <div class="controls">
@@ -166,7 +168,8 @@
 <div class="overlay" id="intro">
   <div class="sugar"></div>
   <div class="tframe">
-    <img class="logo" src="art/logo.webp" alt="Jam Hunt">
+    <img class="logo" id="logoStill" src="art/logo.webp" alt="Jam Hunt">
+    <canvas class="logo" id="logoMotion" role="img" aria-label="Jam Hunt" hidden></canvas>
     <p class="ttip" id="introText" aria-live="polite"></p>
     <div class="levels" role="group" aria-label="Game length">
       <button data-min="12" aria-pressed="false">Chill · 12 min</button>
@@ -201,27 +204,27 @@ const W = 1200, H = 1500;
 const circ = (x,y,r,f,extra='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${extra}/>`;
 const rect = (x,y,w,h,f,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
 /* hiding spots on the poster: sufganiya [x, visible bottom, height, share hidden], dreidel [x, y, colour, tilt] */
-const SUF = [[42,192.0,32,0],[146,219.0,32,0],[184,270.0,30,0],[57,320.0,32,0],[118,398.0,30,0],[37,519.0,32,0],[110,562.0,28,0],[50,639.0,30,0],[35,793.0,32,0],[101,844.0,28,0],[53,953.0,32,0],[50,1093.0,34,0],[143,1059.0,28,0],[48,1232.0,32,0],[470,183.0,28,0],[676,192.0,28,0],[1156,180.0,28,0],[369,335.0,28,0],[468,329.0,28,0],[887,338.0,28,0],[679,585.0,28,0],[1114,595.0,28,0],[118,765.0,28,0],[267,755.0,28,0],[346,896.0,28,0],[475,865.0,28,0],[820,853.0,28,0],[955,1008.0,28,0],[1076,1008.0,28,0],[802,1177.0,30,0],[984,1199.0,28,0],[866,1249.0,30,0],[330,106,30,0.5],[262,232,28,0.45],[868,48,28,0.4],[975,232,27,0.45],[205,473,28,0.5],[310,476,28,0.5],[590,476,28,0.5],[775,418,27,0.5],[1068,480,28,0.55],[372,775,28,0.5],[745,688,27,0.5],[950,738,28,0.5],[610,1003,28,0.5],[240,1012,28,0.5],[170,1204,28,0.5],[298,1204,27,0.5],[600,1214,24,0.45],[1160,1215,30,0.5],[190,1442,30,0.55],[462,1386,28,0.45],[925,1440,28,0.5],[1130,1352,30,0.5]];
-const DRE = [[102,230,"#b85064",-35],[500,185,"#6c744a",2],[702,160,"#8b533b",-32],[1147,209,"#995f92",5],[79,427,"#846790",-29],[439,305,"#b58a47",8],[891,365,"#b48a3e",-26],[649,562,"#a45351",11],[1076,629,"#938468",-23],[39,730,"#b95558",14],[219,745,"#8e686f",-20],[107,1020,"#746a80",17],[536,876,"#786e9a",-17],[857,859,"#c48a54",20],[1039,994,"#aa5265",-14],[999,1261,"#717951",23],[324,358,"#b86761",-11],[752,316,"#84578a",26],[612,362,"#795c8f",-8],[966,312,"#836c76",29],[940,590,"#ca8a4b",-5],[996,752,"#b05369",32],[628,622,"#76795a",-2],[394,884,"#b96453",35],[790,850,"#ae6247",1],[112,1160,"#8c5b6f",-33],[262,1150,"#766470",4],[548,1150,"#c89060",-30],[560,1330,"#c26583",7],[250,925,"#727963",-27],[760,1440,"#7c724d",10],[215,140,"#c47a6b",-24]];
+const SUF = [[45,189.0,44,0],[134,210.0,44,0],[184,270.5,41,0],[42,320.0,44,0],[118,398.5,41,0],[37,522.0,44,0],[128,568.5,39,0],[56,636.5,41,0],[32,802.0,44,0],[119,850.5,39,0],[59,959.0,44,0],[41,1087.5,47,0],[149,1059.5,39,0],[45,1229.0,44,0],[464,189.5,39,0],[673,177.5,39,0],[1159,180.5,39,0],[378,338.5,39,0],[477,317.5,39,0],[884,347.5,39,0],[679,597.5,39,0],[1108,586.5,39,0],[121,765.5,39,0],[258,767.5,39,0],[340,890.5,39,0],[472,847.5,39,0],[820,853.5,39,0],[961,1008.5,39,0],[1085,1014.5,39,0],[814,1177.5,41,0],[987,1205.5,39,0],[872,1255.5,41,0],[330,106,41,0.43],[262,232,39,0.38],[868,48,39,0.33],[975,232,37,0.38],[205,473,39,0.43],[310,476,39,0.43],[590,476,39,0.43],[775,418,37,0.43],[1068,480,39,0.48],[372,775,39,0.43],[745,688,37,0.43],[950,738,39,0.43],[610,1003,39,0.43],[240,1012,39,0.43],[170,1204,39,0.43],[298,1204,37,0.43],[600,1214,33,0.38],[1160,1215,41,0.43],[190,1442,41,0.48],[462,1386,39,0.38],[925,1440,39,0.43],[1130,1352,41,0.43]];
+const DRE = [[90,233,"#d6457d",-35],[500,185,"#c0264f",2],[708,148,"#4a9459",-32],[1150,194,"#1f8f99",5],[85,421,"#8650bd",-29],[439,320,"#3f6fd1",8],[888,371,"#3f6fd1",-26],[652,556,"#d6457d",11],[1094,614,"#c0264f",-23],[33,715,"#4a9459",14],[219,757,"#1f8f99",-20],[92,1014,"#8650bd",17],[536,876,"#8650bd",-17],[860,859,"#3f6fd1",20],[1051,1000,"#d6457d",-14],[999,1258,"#c0264f",23],[324,358,"#4a9459",-11],[752,316,"#1f8f99",26],[612,362,"#1f8f99",-8],[966,312,"#8650bd",29],[940,590,"#3f6fd1",-5],[996,752,"#d6457d",32],[628,622,"#c0264f",-2],[394,884,"#4a9459",35],[790,850,"#4a9459",1],[112,1160,"#1f8f99",-33],[262,1150,"#8650bd",4],[548,1150,"#3f6fd1",-30],[560,1330,"#d6457d",7],[250,925,"#c0264f",-27],[760,1440,"#c0264f",10],[215,140,"#4a9459",-24]];
 
 /* character poses cut from the character sheet: natural width / height */
 const ASPECT = {front:200/253, side:182/255, jump:384/276};
 const pic = (pose,w,h,x,y,flip) => `<image href="art/${pose}.png" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" transform="translate(${x} ${y})${flip?' scale(-1 1)':''}"/>`;
 function dreidel(x,y,color,tilt,i,k) {
-  return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${k})"><g stroke="#5a3350" stroke-width="1.6" stroke-linejoin="round"><rect x="-3.5" y="-17" width="7" height="13" rx="3" fill="#f1d39a"/><path d="M-10-7H10V7L0 17-10 7Z" fill="${color}"/></g><path d="M5-6H9V7L2 14 5 7Z" fill="#3d1c3a" opacity=".25"/><text x="-1" y="6" font-size="13" font-weight="800" text-anchor="middle" fill="#fff6e6" font-family="Arial,sans-serif">${'נגהפ'[i%4]}</text></g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${k})"><g stroke="#5a3350" stroke-width="1.6" stroke-linejoin="round"><rect x="-3.5" y="-17" width="7" height="13" rx="3" fill="#fdf0cd"/><path d="M-10-7H10V7L0 17-10 7Z" fill="${color}"/></g><path d="M5-6H9V7L2 14 5 7Z" fill="#3d1c3a" opacity=".25"/><text x="-1" y="6" font-size="13" font-weight="800" text-anchor="middle" fill="#fff6e6" font-family="Arial,sans-serif">${'נגהפ'[i%4]}</text></g>`;
 }
 
 const items = [
   ...SUF.map(([x,bottom,ht,hide]) => {
     const top = bottom - ht*(1-hide), seen = bottom - top;
-    return {type:'s', x, y:Math.round(top+seen/2), r:Math.max(17, Math.round(ht*.52)), top, bottom, ht};
+    return {type:'s', x, y:Math.round(top+seen/2), r:Math.max(21, Math.round(ht*.5)), top, bottom, ht};
   }),
-  ...DRE.map(([x,y]) => ({type:'d', x, y, r:17}))
+  ...DRE.map(([x,y]) => ({type:'d', x, y, r:21}))
 ].map((it,id) => ({...it,id}));
 const NS = SUF.length, ND = DRE.length;
 
 function itemArt(it, got) {
-  if (it.type === 'd') { const d = DRE[it.id-NS]; return dreidel(it.x, it.y, d[2], got ? 0 : d[3], it.id-NS, got ? 1.15 : .74); }
+  if (it.type === 'd') { const d = DRE[it.id-NS]; return dreidel(it.x, it.y, d[2], got ? 0 : d[3], it.id-NS, got ? 1.4 : 1.04); }
   if (got) return pic('jump', it.ht*1.25, it.ht*1.25/ASPECT.jump, it.x, it.y);
   const pose = it.id%3 ? 'side' : 'front', w = it.ht*ASPECT[pose];
   /* the clip hides the part that is tucked behind something in the poster */
@@ -240,7 +243,7 @@ const marks = $('marks');
 $('totalS').textContent = NS; $('totalD').textContent = ND;
 $('introText').innerHTML = `${NS} donuts and ${ND} dreidels are hiding.<br>Find them all before time runs out!`;
 
-const KEY = 'sufganiyot-v5';
+const KEY = 'sufganiyot-v6';
 let ended = false;
 let found = new Set(), limit = 480, left = 480, hints = 0, muted = false, running = false;
 try {
@@ -478,6 +481,96 @@ $('startBtn').onclick = () => {
 document.querySelectorAll('.levels button').forEach(o => o.setAttribute('aria-pressed', o.dataset.min*60 === limit));
 if (resumed) { $('startLabel').textContent = ''; $('startBtn').setAttribute('aria-label', 'Continue'); document.querySelector('.levels').hidden = true; }
 redraw(); refresh(); muteIcon(); initialView();
+</script>
+<script>
+/* ---------- logo motion: the letters hop one after another and flip over ---------- */
+(() => {
+  const PARTS = [["donut",29,0,373,242],["J",22,168,238,366],["A",179,158,234,373],["M",339,152,291,374],["H",0,482,205,350],["U",146,482,198,348],["N",270,475,215,355],["T",429,458,202,364],["glass",455,538,270,362]], LW = 725, LH = 900, PX = 90, PT = 150, PB = 60, INK = '#1b0e0e';
+  const cv = document.getElementById('logoMotion'), still = document.getElementById('logoStill'), intro = document.getElementById('intro');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const ease = v => v < .5 ? 4*v*v*v : 1 - Math.pow(-2*v + 2, 3)/2;
+  const LOOP = 3.1, LEAD = .9;
+
+  Promise.all(PARTS.map(async ([name,x,y,w,h], i) => {
+    const [face, back] = await Promise.all([load(`art/motion/${name}.webp`), load(`art/motion/${name}-b.webp`)]);
+    const side = document.createElement('canvas'); side.width = w; side.height = h;
+    const g = side.getContext('2d'); g.drawImage(face, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, w, h);
+    return {name, x, y, w, h, i, face, back, side};
+  })).then(parts => {
+    cv.width = LW + PX*2; cv.height = LH + PT + PB;
+    const c = cv.getContext('2d');
+
+    function pose(p, t) {
+      const o = {p, lift:0, turn:0, tilt:0, sq:0};
+      const donut = p.name === 'donut', glass = p.name === 'glass';
+      const start = donut ? 0 : .22 + (p.i - 1)*.12, dur = donut ? .7 : glass ? .95 : .86;
+      const u = (t - start)/dur;
+      if (u > 0 && u < 1) {
+        const arc = Math.sin(Math.PI*u);
+        if (donut) { o.lift = arc*78; o.tilt = Math.sin(u*Math.PI*3)*.13*arc; }
+        else if (glass) { o.lift = arc*46; o.tilt = Math.sin(u*Math.PI*4)*.3*(1 - u); }
+        else { o.lift = arc*92; o.tilt = arc*(p.i % 2 ? -.13 : .09); o.turn = Math.PI*2*ease(clamp((u - .1)/.82)); }
+      }
+      const w = (t - start - dur)/.24;
+      if (w > 0 && w < 1) o.sq = Math.sin(Math.PI*w)*.08*(1 - w*.5);
+      return o;
+    }
+
+    function put(o, img, dy, squeeze) {
+      const p = o.p, cx = p.x + p.w/2, base = p.y + p.h;
+      c.save();
+      c.translate(PX + cx, PT + base - o.lift);
+      c.scale(1 + o.sq, 1 - o.sq);
+      c.translate(0, -p.h/2 + dy);
+      c.rotate(o.tilt);
+      c.scale(1, squeeze);
+      c.drawImage(img, -p.w/2, -p.h/2);
+      c.restore();
+    }
+
+    function draw(t) {
+      c.clearRect(0, 0, cv.width, cv.height);
+      const poses = parts.map(p => {
+        const o = pose(p, t);
+        const cos = Math.cos(o.turn), sin = Math.sin(o.turn);
+        o.sy = Math.abs(cos) < .06 ? (cos < 0 ? -.06 : .06) : cos;
+        o.deep = sin*74;                                   /* how much of the letter's side shows */
+        o.front = cos >= 0 ? -o.deep/2 : o.deep/2;
+        return o;
+      });
+      /* the dark sticker backing of every part goes down first, and stretches with it */
+      for (const o of poses) {
+        const s = Math.max(.34, Math.abs(o.sy));
+        put(o, o.p.back, o.deep/2, s);
+        if (Math.abs(o.deep) > 2) { put(o, o.p.back, 0, s); put(o, o.p.back, -o.deep/2, s); }
+      }
+      /* faces: whatever is highest in the air is on top; at rest the donut's hands stay over the letters */
+      const rank = o => o.lift > 1 ? 100 + o.lift : o.p.name === 'donut' ? 50 : o.p.i;
+      for (const o of poses.sort((a,b) => rank(a) - rank(b))) {
+        const n = Math.ceil(Math.abs(o.deep)/3);
+        for (let k = 0; k < n; k++) put(o, o.p.side, -o.front + o.front*2*k/n, o.sy);
+        put(o, o.p.face, o.front, o.sy);
+      }
+    }
+
+    let t0 = null;
+    function frame(now) {
+      if (intro.hidden) t0 = null;
+      else {
+        t0 ??= now;
+        const t = (now - t0)/1000 - LEAD;
+        draw(t < 0 ? -1 : t % LOOP);
+      }
+      requestAnimationFrame(frame);
+    }
+    draw(-1);
+    window.logoPose = draw;
+    still.hidden = true; cv.hidden = false;
+    requestAnimationFrame(frame);
+  }).catch(() => {});   /* if a piece fails to load the still logo stays */
+})();
 </script>
 </body>
 </html>
