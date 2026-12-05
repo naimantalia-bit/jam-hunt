@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jam Hunt</title>
-<meta name="description" content="63 donuts and 32 dreidels are hiding in the building. Can you find them all before time runs out?">
+<meta name="description" content="54 donuts and 32 dreidels are hiding in the building. Can you find them all before time runs out?">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Jam Hunt">
-<meta property="og:description" content="63 donuts and 32 dreidels are hiding in the building. Can you find them all before time runs out?">
+<meta property="og:description" content="54 donuts and 32 dreidels are hiding in the building. Can you find them all before time runs out?">
 <meta property="og:url" content="https://naimantalia-bit.github.io/hanukkah-test/">
 <meta property="og:image" content="https://naimantalia-bit.github.io/hanukkah-test/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -16,62 +16,61 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap">
 <style>
-  /* Jam Hunt interface: soft glossy 3D, colours taken from the logo */
-  :root { --jam:#e5104f; --jam-d:#a8063a; --icing:#fff8f4; --blush:#ffd9e2; --ink:#6e0a35; --bun:#ffc23a; --grape:#9b2fd4; --sky:#06cbee; }
+  /* Jam Hunt interface: cut-paper stickers like the logo, colours of the evening poster */
+  :root { --ink:#2b1620; --cream:#fdf0cd; --paper:#fff9ea; --jam:#b9203c; --jam-d:#7d1029; --rose:#e4598c; --amber:#f4b650; --lilac:#b9a3e4; --dusk:#8478c8; --night:#3d2c68; --plum:#7d55a3; --title:"Lilita One","Fredoka","Arial Rounded MT Bold",Impact,sans-serif; }
   * { box-sizing:border-box; margin:0; padding:0; }
   [hidden] { display:none !important; }
-  html, body { height:100%; overflow:hidden; background:var(--sky); color:var(--ink); font-family:"Fredoka","Arial Rounded MT Bold",Arial,sans-serif; font-weight:500; }
+  html, body { height:100%; overflow:hidden; background:var(--dusk); color:var(--ink); font-family:"Fredoka","Arial Rounded MT Bold",Arial,sans-serif; font-weight:500; }
   body { display:flex; flex-direction:column; }
 
-  /* jelly buttons: --a top, --b bottom, --d side */
-  button { --a:#ff3d78; --b:#e5104f; --d:#9d0636; position:relative; appearance:none; font:inherit; font-size:17px; font-weight:700; cursor:pointer; white-space:nowrap;
-    display:inline-flex; align-items:center; justify-content:center; gap:7px; height:48px; padding:0 22px; color:#fff; border:0; border-radius:999px;
-    background:linear-gradient(var(--a),var(--b) 75%); box-shadow:inset 0 3px 3px #ffffff80, inset 0 -4px 5px #00000024, 0 5px 0 var(--d), 0 11px 16px #00466a52;
-    text-shadow:0 2px 1px var(--d); transition:transform .1s, box-shadow .1s, filter .1s; }
-  button::after { content:""; position:absolute; top:5px; left:14%; right:14%; height:22%; border-radius:999px; background:linear-gradient(#ffffffa8,#ffffff10); pointer-events:none; }
+  /* sticker buttons: --a face, --t lettering */
+  button { --a:var(--rose); --t:#fff; position:relative; appearance:none; font-family:var(--title); font-size:18px; font-weight:400; letter-spacing:.02em; cursor:pointer; white-space:nowrap;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px; height:48px; padding:0 22px; color:var(--t); border:3px solid var(--ink); border-radius:16px;
+    background:var(--a); box-shadow:inset 0 3px 0 #ffffff55, inset 0 -5px 0 #2b162026, 0 5px 0 var(--ink); transition:transform .1s, box-shadow .1s, filter .1s; }
   button:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.06); }
-  button:active:not(:disabled) { transform:translateY(4px); box-shadow:inset 0 3px 3px #ffffff80, 0 1px 0 var(--d), 0 3px 7px #00466a52; }
-  button:focus-visible { outline:3px dashed #fff; outline-offset:5px; }
+  button:active:not(:disabled) { transform:translateY(4px); box-shadow:inset 0 3px 0 #ffffff55, 0 1px 0 var(--ink); }
+  button:focus-visible { outline:3px dashed var(--cream); outline-offset:5px; }
   button:disabled { filter:saturate(.35); cursor:default; }
-  button svg { width:24px; height:24px; flex:none; filter:drop-shadow(0 2px 0 var(--d)); }
-  .grape { --a:#c258f2; --b:#9425cf; --d:#5d1389; }
-  .bun { --a:#ffd650; --b:#ffa414; --d:#c86a00; }
+  button svg { width:24px; height:24px; flex:none; }
+  .grape { --a:var(--plum); }
+  .bun { --a:var(--amber); --t:var(--ink); }
   .round { width:50px; height:50px; padding:0; border-radius:50%; }
-  .round::after { left:22%; right:22%; top:4px; }
   .snd .x { display:none; }
   .snd.off .x { display:inline; }
   .snd.off .waves { display:none; }
 
   header { position:relative; z-index:2; display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; padding:6px 18px 12px;
-    background:radial-gradient(120% 160% at 50% 0%, #4ff0ff, #06cbee 55%, #00aeda); border-bottom:5px solid var(--icing); box-shadow:0 5px 14px #00466a55; }
+    background:linear-gradient(#7469bb,#a996dc 70%,#cfa9d8); border-bottom:4px solid var(--ink); box-shadow:0 5px 14px #2b162055; }
   h1 { line-height:0; }
-  h1 img { height:78px; width:auto; filter:drop-shadow(0 5px 5px #00466a55); }
+  h1 img { height:86px; width:auto; filter:drop-shadow(0 4px 3px #2b162066); }
   .stats { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; font-size:15px; font-variant-numeric:tabular-nums; padding-right:10px; }
-  .stats span[title], #time { position:relative; display:flex; align-items:center; justify-content:center; gap:5px; height:42px; min-width:108px; border-radius:999px;
-    background:linear-gradient(#fff,var(--icing) 60%,var(--blush)); box-shadow:inset 0 0 0 3px #fff, 0 4px 0 #f19bb2, 0 9px 12px #00466a44; }
+  .stats span[title], #time { position:relative; display:flex; align-items:center; justify-content:center; gap:5px; height:44px; min-width:108px; border:3px solid var(--ink); border-radius:14px;
+    background:var(--cream); box-shadow:inset 0 -5px 0 #d9b97a55, 0 4px 0 var(--ink); }
   .stats span[title] { padding:0 30px 0 12px; }
-  .stats span[title] > img, .stats svg.mini { position:absolute; right:-17px; top:50%; transform:translateY(-52%); width:42px; height:50px; object-fit:contain; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 3px 2px #00466a66); }
+  .stats span[title] > img, .stats svg.mini { position:absolute; right:-17px; top:50%; transform:translateY(-52%); width:42px; height:50px; object-fit:contain; filter:drop-shadow(0 0 2px var(--cream)) drop-shadow(0 3px 2px #2b162066); }
   .stats svg.mini { width:32px; height:46px; right:-12px; }
-  .stats b { font-size:24px; font-weight:700; color:var(--jam); }
-  #time { min-width:106px; direction:ltr; font-size:26px; font-weight:700; color:#fff; text-shadow:0 2px 1px var(--jam-d); background:linear-gradient(#ff3d78,var(--jam)); box-shadow:inset 0 0 0 3px #fff, 0 4px 0 var(--jam-d), 0 9px 12px #00466a44; }
-  #time.low { background:linear-gradient(#ff5a3c,#c40000); animation:beat .5s ease-in-out infinite alternate; }
-  @keyframes beat { to { transform:scale(1.1) } }
+  .stats b { font-family:var(--title); font-size:25px; font-weight:400; color:var(--jam); }
+  #time { min-width:106px; direction:ltr; font-family:var(--title); font-size:27px; letter-spacing:.04em; color:var(--cream); background:var(--night); box-shadow:inset 0 -5px 0 #0000002e, 0 4px 0 var(--ink); }
+  #time.low { background:var(--jam); animation:beat .5s ease-in-out infinite alternate; }
+  @keyframes beat { to { transform:scale(1.08) } }
   .controls { display:flex; gap:12px; align-items:center; }
-  .controls small { position:relative; z-index:1; font-size:13px; background:#8a3d0080; border-radius:99px; padding:1px 8px; }
+  .controls small { font-family:"Fredoka",Arial,sans-serif; font-size:13px; font-weight:600; background:var(--cream); border-radius:7px; padding:1px 7px; }
 
-  #stage { position:relative; flex:1; min-height:0; background:radial-gradient(circle,#4ff0ff,#06cbee 55%,#009fce); }
+  #stage { position:relative; flex:1; min-height:0; background:radial-gradient(circle at 50% 30%,#b9a3e4,#8478c8 55%,#584a93); }
   #scene { width:100%; height:100%; display:block; touch-action:none; cursor:grab; user-select:none; direction:ltr; }
   #scene.dragging { cursor:grabbing; }
   .zoom { position:absolute; left:16px; bottom:20px; display:flex; flex-direction:column; gap:14px; }
-  .zoom button { width:52px; height:52px; font-size:34px; line-height:1; }
-  #toast { position:absolute; top:22px; left:50%; transform:translate(-50%,-8px) scale(.85); font-size:20px; font-weight:700; white-space:nowrap; opacity:0; transition:opacity .2s, transform .25s cubic-bezier(.3,1.8,.5,1); pointer-events:none;
-    color:#fff; text-shadow:0 2px 1px var(--jam-d); padding:10px 26px 11px; border:4px solid #fff; border-radius:999px; background:linear-gradient(#ff3d78,var(--jam)); box-shadow:0 5px 0 var(--jam-d), 0 11px 16px #00466a55; }
-  #toast.show { opacity:1; transform:translate(-50%,0) scale(1); }
+  .zoom button { --a:var(--cream); --t:var(--ink); width:50px; height:50px; font-size:32px; line-height:1; }
+  #toast { position:absolute; top:22px; left:50%; transform:translate(-50%,-8px) scale(.85) rotate(-2deg); font-family:var(--title); font-size:22px; white-space:nowrap; opacity:0; transition:opacity .2s, transform .25s cubic-bezier(.3,1.8,.5,1); pointer-events:none;
+    color:var(--ink); padding:9px 26px 10px; border:3px solid var(--ink); border-radius:14px; background:var(--cream); box-shadow:0 5px 0 var(--ink); }
+  #toast.show { opacity:1; transform:translate(-50%,0) scale(1) rotate(-2deg); }
   .item { cursor:pointer; }
-  .ring { fill:none; stroke:#fff; stroke-width:5; filter:drop-shadow(0 0 2px #e5104f) drop-shadow(0 0 2px #e5104f); pointer-events:none; }
-  .hint { fill:none; stroke:#ffe14a; stroke-width:6; filter:drop-shadow(0 0 3px #4a0a80); stroke-dasharray:12 8; pointer-events:none; animation:pulse 1s ease-in-out infinite alternate; }
+  .prop { filter:saturate(.8) brightness(.94) sepia(.12) drop-shadow(0 1px 1px #3d1c5a55); }
+  #leaves { pointer-events:none; }
+  .ring { fill:none; stroke:#fdf0cd; stroke-width:5; filter:drop-shadow(0 0 1.5px #2b1620) drop-shadow(0 0 2px #2b1620); pointer-events:none; }
+  .hint { fill:none; stroke:#ffd45e; stroke-width:6; filter:drop-shadow(0 0 3px #2b1620); stroke-dasharray:12 8; pointer-events:none; animation:pulse 1s ease-in-out infinite alternate; }
   @keyframes pulse { from { opacity:.45 } to { opacity:1 } }
   .pop { animation:pop .5s ease-out; transform-box:fill-box; transform-origin:50% 80%; }
   @keyframes pop { 40% { transform:translateY(-12px) scale(1.35) } }
@@ -80,66 +79,63 @@
 
   .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:14px; z-index:5; }
 
-  /* opening screen */
-  #intro { padding:0; overflow:hidden; background:radial-gradient(90% 70% at 50% 36%, #6ff8ff 0%, #0ad8f6 45%, #00bde8 70%, #009bcf 100%); }
-  .sugar { position:absolute; inset:0; opacity:.55; background:
-    radial-gradient(circle,#fff 1.6px,#fff0 2.4px) 13px 7px/97px 113px,
-    radial-gradient(circle,#fff 1px,#fff0 1.8px) 51px 61px/71px 83px,
-    radial-gradient(circle,#fff 2.4px,#fff0 3.4px) 29px 47px/173px 151px; }
+  /* opening screen: the poster itself, dimmed into evening */
+  #intro { padding:0; overflow:hidden; background:var(--night); }
+  .sugar { position:absolute; inset:-24px; background:linear-gradient(#4a3b86a8,#7d62a870 45%,#3d2c68e6), url(scene-v2.jpg) center/cover; filter:blur(5px) saturate(1.05); }
   .tframe { position:relative; width:min(100vw, 64vh); height:100%; container-type:size; }
   .tframe > * { position:absolute; }
-  .logo { top:2.5cqh; left:3%; width:94%; height:55cqh; object-fit:contain; filter:drop-shadow(0 2cqh 2cqh #00628c66); animation:land .8s cubic-bezier(.3,1.6,.5,1) both, bob 3s .8s ease-in-out infinite alternate; }
+  .logo { top:2cqh; left:3%; width:94%; height:56cqh; object-fit:contain; filter:drop-shadow(0 1.6cqh 2cqh #1b0d33aa); animation:land .8s cubic-bezier(.3,1.6,.5,1) both, bob 3s .8s ease-in-out infinite alternate; }
   @keyframes land { from { transform:scale(.5); opacity:0 } }
   @keyframes bob { to { translate:0 1cqh } }
-  .ttip { top:59.5cqh; left:6%; right:6%; min-height:8.6cqh; display:flex; align-items:center; justify-content:center; text-align:center; padding:.8cqh 3cqw; font-size:min(2.35cqh,4.2cqw); line-height:1.35;
-    border-radius:3.4cqh; background:linear-gradient(#fff,var(--icing) 65%,var(--blush)); box-shadow:inset 0 0 0 .4cqh #fff, 0 .8cqh 0 #f19bb2, 0 1.6cqh 2cqh #00466a44; }
-  .levels { top:71.2cqh; left:2%; right:2%; display:flex; justify-content:center; gap:2.4cqw; }
-  .levels button { --a:#fff; --b:#ffe3ea; --d:#f19bb2; color:var(--jam); text-shadow:none; height:5.2cqh; padding:0 3.4cqw; font-size:min(2cqh,3.6cqw); }
-  .levels button[aria-pressed="true"] { --a:#c258f2; --b:#9425cf; --d:#5d1389; color:#fff; text-shadow:0 2px 1px var(--d); transform:scale(1.08); }
+  .ttip { top:60cqh; left:6%; right:6%; min-height:8.4cqh; display:flex; align-items:center; justify-content:center; text-align:center; padding:.8cqh 3cqw; font-size:min(2.35cqh,4.2cqw); line-height:1.35;
+    border:.45cqh solid var(--ink); border-radius:2cqh; background:var(--cream); box-shadow:inset 0 -.7cqh 0 #d9b97a55, 0 .7cqh 0 var(--ink), 0 1.6cqh 2.4cqh #1b0d3366; }
+  .levels { top:71.4cqh; left:2%; right:2%; display:flex; justify-content:center; gap:2.4cqw; }
+  .levels button { --a:var(--cream); --t:var(--ink); height:5.4cqh; padding:0 3.2cqw; border-radius:1.5cqh; font-size:min(2.1cqh,3.8cqw); }
+  .levels button[aria-pressed="true"] { --a:var(--plum); --t:#fff; transform:scale(1.08) rotate(-2deg); }
   .dock { left:0; right:0; bottom:4cqh; display:flex; align-items:center; justify-content:center; gap:4cqw; direction:ltr; }
-  .dock .round { width:min(8.4cqh,15cqw); height:min(8.4cqh,15cqw); }
+  .dock .round { width:min(8.2cqh,15cqw); height:min(8.2cqh,15cqw); }
   .dock .round svg { width:55%; height:55%; }
-  .dock .play { width:min(34cqh,56cqw); height:min(11cqh,20cqw); padding:0 2cqw; gap:2cqw; border:.7cqh solid #fff; font-size:min(3.5cqh,6.6cqw);
-    box-shadow:inset 0 .5cqh .5cqh #ffffff80, 0 1cqh 0 var(--d), 0 0 4cqh #fff9, 0 2cqh 2.4cqh #00466a66; animation:beat .9s ease-in-out infinite alternate; }
+  .dock .play { --a:var(--jam); --t:var(--cream); width:min(36cqh,58cqw); height:min(10.6cqh,19.5cqw); padding:0 2cqw; gap:2cqw; border:.6cqh solid var(--ink); border-radius:2.8cqh; font-size:min(3.9cqh,7.2cqw);
+    box-shadow:inset 0 .5cqh 0 #ffffff45, inset 0 -.8cqh 0 #00000030, 0 1cqh 0 var(--ink), 0 0 4cqh #ffd58a99; animation:beat .9s ease-in-out infinite alternate; }
   .dock .play svg { width:auto; height:34%; }
   .dock .play span:empty { display:none; }
   .dock .play svg:has(+ span:empty) { height:52%; }
 
   /* end screen */
-  #end { background:#004a6ec9; }
-  .card { position:relative; width:100%; max-width:430px; max-height:100%; overflow:hidden auto; text-align:center; padding:14px 22px 30px; border:8px solid var(--jam); border-radius:44px;
-    background:linear-gradient(#fff 0%,var(--icing) 55%,var(--blush)); box-shadow:inset 0 0 0 5px #fff, 0 10px 0 var(--jam-d), 0 24px 34px #00263d99; }
+  #end { background:#2a1b4ed9; }
+  .card { position:relative; width:100%; max-width:430px; max-height:100%; overflow:hidden auto; text-align:center; padding:14px 22px 30px; border:5px solid var(--ink); border-radius:28px;
+    background:var(--cream); box-shadow:inset 0 0 0 5px var(--paper), 0 10px 0 var(--ink), 0 24px 34px #12082699; }
   .stars { display:flex; justify-content:center; align-items:flex-end; gap:6px; direction:ltr; padding-top:6px; }
-  .stars svg { width:56px; height:56px; fill:#f3cdd7; stroke:#e3a9ba; stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 3px 0 #dba4b3); }
+  .stars svg { width:56px; height:56px; fill:#e6d5b3; stroke:#2b1620; stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 3px 0 #2b162055); }
   .stars svg:nth-child(2) { width:70px; height:70px; margin-bottom:8px; }
-  .stars svg.on { fill:var(--bun); stroke:#fff; filter:drop-shadow(0 3px 0 #c86a00) drop-shadow(0 0 8px #ffd650); }
+  .stars svg.on { fill:var(--amber); filter:drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 0 8px #ffd458); }
   .card .hero { display:block; margin:0 auto -8px; height:min(140px,19vh); max-width:100%; object-fit:contain; }
-  .card h2 { position:relative; display:inline-block; font-size:32px; font-weight:700; line-height:1.1; margin:0 0 14px; padding:9px 32px 11px; color:#fff; text-shadow:0 3px 1px var(--jam-d);
-    border:4px solid #fff; border-radius:999px; background:linear-gradient(#ff3d78,var(--jam)); box-shadow:0 6px 0 var(--jam-d), 0 10px 14px #6e0a3544; }
+  .card h2 { position:relative; display:inline-block; font-family:var(--title); font-size:34px; font-weight:400; line-height:1.1; margin:0 0 16px; padding:8px 28px 10px; color:var(--cream);
+    border:3px solid var(--ink); border-radius:14px; background:var(--jam); box-shadow:0 6px 0 var(--ink); transform:rotate(-2deg); }
   .card p { font-size:17px; line-height:1.4; margin-bottom:10px; }
   .card .row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
-  .card .close { position:absolute; top:14px; right:14px; --a:#c258f2; --b:#9425cf; --d:#5d1389; width:40px; height:40px; }
+  .card .close { position:absolute; top:14px; right:14px; --a:var(--plum); width:40px; height:40px; }
   .card .close svg { width:15px; height:15px; }
-  #shareText { width:100%; font:inherit; font-size:15px; color:var(--ink); background:#fff; padding:9px 12px; border:3px solid #ffb3c6; border-radius:18px; margin-bottom:14px; resize:none; overflow:hidden; }
+  #shareText { width:100%; font:inherit; font-size:15px; color:var(--ink); background:#fff; padding:9px 12px; border:3px solid var(--ink); border-radius:12px; margin-bottom:14px; resize:none; overflow:hidden; }
 
   @media (max-width:600px) {
     header { justify-content:center; gap:6px 12px; padding:4px 8px 11px; }
-    h1 img { height:62px; }
+    h1 img { height:68px; }
     .stats { gap:8px 18px; justify-content:center; }
-    .stats span[title], #time { height:34px; min-width:84px; font-size:12px; }
+    .stats span[title], #time { height:36px; min-width:84px; font-size:12px; border-radius:11px; }
     .stats span[title] { padding:0 22px 0 8px; }
     .stats span[title] > img { width:32px; height:39px; right:-13px; }
     .stats svg.mini { width:25px; height:37px; right:-10px; }
-    .stats b { font-size:18px; }
-    #time { min-width:70px; font-size:19px; }
+    .stats b { font-size:19px; }
+    #time { min-width:70px; font-size:20px; }
     .controls { gap:12px; }
-    .controls button { height:38px; font-size:14px; padding:0 14px; }
-    .controls .round { width:38px; padding:0; }
+    .controls button { height:40px; font-size:15px; padding:0 14px; border-radius:12px; }
+    .controls .round { width:40px; padding:0; border-radius:50%; }
     .controls button svg { width:19px; height:19px; }
     .card { padding:14px 16px 26px; }
-    .card h2 { font-size:27px; }
+    .card h2 { font-size:28px; }
     .card p { font-size:15px; }
-    .card .row button { font-size:15px; padding:0 15px; }
+    .card .row button { font-size:16px; padding:0 15px; }
   }
   @media (prefers-reduced-motion:reduce) { .hint, .pop, .spin, #time.low, .logo, .dock .play { animation:none !important } }
 </style>
@@ -149,11 +145,11 @@
   <h1><img src="art/logo.webp" alt="Jam Hunt"></h1>
   <div class="stats">
     <span title="Donuts"><img src="art/front.png" alt="Donuts"> <b id="countS">0</b> / <span id="totalS"></span></span>
-    <span title="Dreidels"><svg class="mini" viewBox="-12 -18 24 34" role="img" aria-label="Dreidels"><rect x="-2.5" y="-17" width="5" height="10" rx="2" fill="#f3d9a4"/><path d="M-10-8H10V6L0 15-10 6Z" fill="#4698f8"/><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">נ</text></svg> <b id="countD">0</b> / <span id="totalD"></span></span>
+    <span title="Dreidels"><svg class="mini" viewBox="-12 -18 24 34" role="img" aria-label="Dreidels"><g stroke="#2b1620" stroke-width="1.8" stroke-linejoin="round"><rect x="-2.5" y="-17" width="5" height="10" rx="2" fill="#f3d9a4"/><path d="M-10-8H10V6L0 15-10 6Z" fill="#7d55a3"/></g><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">נ</text></svg> <b id="countD">0</b> / <span id="totalD"></span></span>
     <span id="time" role="timer" aria-label="Time left">8:00</span>
   </div>
   <div class="controls">
-    <button id="hintBtn" class="bun"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a6.5 6.5 0 0 0-3.5 12v2h7v-2A6.5 6.5 0 0 0 12 3z" fill="#fff"/><path d="M9.5 21h5"/></svg>Hint <small>−10 sec</small></button>
+    <button id="hintBtn" class="bun"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2b1620" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a6.5 6.5 0 0 0-3.5 12v2h7v-2A6.5 6.5 0 0 0 12 3z" fill="#fff9ea"/><path d="M9.5 21h5"/></svg>Hint <small>−10 sec</small></button>
     <button id="muteBtn" class="round snd grape" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path class="waves" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
     <button id="resetBtn" class="round grape" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.5-5.4"/><path d="M18 2.5v5h-5"/></svg></button>
   </div>
@@ -179,7 +175,7 @@
     </div>
     <div class="dock">
       <button id="introMute" class="round snd grape" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path class="waves" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-      <button id="startBtn" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500L20 12 7 19.500Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span id="startLabel">Start hunting</span></button>
+      <button id="startBtn" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500L20 12 7 19.500Z" fill="#fdf0cd" stroke="#fdf0cd" stroke-width="3" stroke-linejoin="round"/></svg><span id="startLabel">Start hunting</span></button>
       <button id="helpBtn" class="round grape" aria-label="How to play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M8 8.5a4 4 0 1 1 5.600 3.700Q12 13 12 15.500"/><path d="M12 21h.01" stroke-width="4.4"/></svg></button>
     </div>
   </div>
@@ -201,54 +197,50 @@
 </div>
 
 <script>
-const W = 1086, H = 1448;
+const W = 1200, H = 1500;
 const circ = (x,y,r,f,extra='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${extra}/>`;
 const rect = (x,y,w,h,f,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
-/* positions in scene.jpg */
-const SUF = [[163,25],[192,48],[204,144],[228,177],[239,324],[436,43],[554,44],[679,74],[420,130],[455,143],[618,142],[449,202],[698,219],[547,282],[720,361],[1052,143],[857,220],[941,222],[108,374],[290,423],[113,477],[292,529],[42,644],[384,424],[563,409],[612,439],[656,437],[422,475],[597,474],[529,630],[517,666],[399,682],[705,705],[870,379],[1034,442],[935,479],[992,569],[794,649],[966,649],[33,882],[89,872],[320,907],[212,937],[18,1059],[475,812],[383,924],[654,971],[821,816],[852,896],[1030,893],[831,956],[73,1103],[72,1152],[308,1189],[327,1253],[160,1319],[223,1384],[888,1133],[972,1119],[972,1172],[811,1191],[859,1208],[752,1384]];
-const DRE = [[157,217,"#539dfd"],[267,217,"#fcde0f"],[319,270,"#fc562b"],[699,167,"#cd6bfb"],[474,220,"#43a8fe"],[642,325,"#fadb04"],[605,373,"#fff00d"],[982,217,"#fddc0b"],[890,332,"#d874f9"],[317,377,"#4698f8"],[100,732,"#fae20a"],[193,732,"#d371fc"],[565,660,"#fa692c"],[406,737,"#46a0fb"],[962,380,"#fb5c37"],[759,477,"#549ffc"],[867,739,"#faeb0d"],[992,737,"#50a3fc"],[126,967,"#57a0fd"],[282,1075,"#d56ffd"],[382,879,"#fde206"],[399,967,"#cf6ff8"],[590,921,"#f25021"],[680,922,"#82a9f0"],[993,927,"#f76031"],[993,982,"#45a0fa"],[146,1214,"#58a2fe"],[22,1364,"#fa572a"],[404,1303,"#51a5fb"],[675,1254,"#fde307"],[852,1158,"#fb542c"],[1060,1228,"#f97050"]];
+/* hiding spots on the poster: sufganiya [x, visible bottom, height, share hidden], dreidel [x, y, colour, tilt] */
+const SUF = [[42,192.0,32,0],[146,219.0,32,0],[184,270.0,30,0],[57,320.0,32,0],[118,398.0,30,0],[37,519.0,32,0],[110,562.0,28,0],[50,639.0,30,0],[35,793.0,32,0],[101,844.0,28,0],[53,953.0,32,0],[50,1093.0,34,0],[143,1059.0,28,0],[48,1232.0,32,0],[470,183.0,28,0],[676,192.0,28,0],[1156,180.0,28,0],[369,335.0,28,0],[468,329.0,28,0],[887,338.0,28,0],[679,585.0,28,0],[1114,595.0,28,0],[118,765.0,28,0],[267,755.0,28,0],[346,896.0,28,0],[475,865.0,28,0],[820,853.0,28,0],[955,1008.0,28,0],[1076,1008.0,28,0],[802,1177.0,30,0],[984,1199.0,28,0],[866,1249.0,30,0],[330,106,30,0.5],[262,232,28,0.45],[868,48,28,0.4],[975,232,27,0.45],[205,473,28,0.5],[310,476,28,0.5],[590,476,28,0.5],[775,418,27,0.5],[1068,480,28,0.55],[372,775,28,0.5],[745,688,27,0.5],[950,738,28,0.5],[610,1003,28,0.5],[240,1012,28,0.5],[170,1204,28,0.5],[298,1204,27,0.5],[600,1214,24,0.45],[1160,1215,30,0.5],[190,1442,30,0.55],[462,1386,28,0.45],[925,1440,28,0.5],[1130,1352,30,0.5]];
+const DRE = [[102,230,"#b85064",-35],[500,185,"#6c744a",2],[702,160,"#8b533b",-32],[1147,209,"#995f92",5],[79,427,"#846790",-29],[439,305,"#b58a47",8],[891,365,"#b48a3e",-26],[649,562,"#a45351",11],[1076,629,"#938468",-23],[39,730,"#b95558",14],[219,745,"#8e686f",-20],[107,1020,"#746a80",17],[536,876,"#786e9a",-17],[857,859,"#c48a54",20],[1039,994,"#aa5265",-14],[999,1261,"#717951",23],[324,358,"#b86761",-11],[752,316,"#84578a",26],[612,362,"#795c8f",-8],[966,312,"#836c76",29],[940,590,"#ca8a4b",-5],[996,752,"#b05369",32],[628,622,"#76795a",-2],[394,884,"#b96453",35],[790,850,"#ae6247",1],[112,1160,"#8c5b6f",-33],[262,1150,"#766470",4],[548,1150,"#c89060",-30],[560,1330,"#c26583",7],[250,925,"#727963",-27],[760,1440,"#7c724d",10],[215,140,"#c47a6b",-24]];
 
-/* character poses cut from the character sheet: width, height, offset of the body centre */
-const POSE = {
-  front:{w:44,h:55.7,cx:22,cy:20.5},
-  side:{w:42,h:58.7,cx:19,cy:21},
-  jump:{w:66,h:47.4,cx:33,cy:18}
-};
-const sprite = (x,y,pose,flip) => {
-  const p = POSE[pose];
-  return `<image href="art/${pose}.png" x="${-p.cx}" y="${-p.cy}" width="${p.w}" height="${p.h}" transform="translate(${x} ${y})${flip?' scale(-1 1)':''}"/>`;
-};
-/* the correct Hebrew letters, painted over the letters of the illustration */
-function letter(x,y,color,i) {
-  const k = (x===474 && y===220) ? .75 : 1;
-  const dark = color.startsWith('#f') && parseInt(color.slice(3,5),16) > 180;
-  return `<g transform="translate(${x-.5} ${y+3}) scale(${k})">${rect(-7,-9,14,18,color,4)}<text y="6.5" font-size="19" font-weight="800" text-anchor="middle" fill="${dark?'#b5280f':'#fff'}" font-family="Arial,sans-serif">${'נגהפ'[i%4]}</text></g>`;
+/* character poses cut from the character sheet: natural width / height */
+const ASPECT = {front:200/253, side:182/255, jump:384/276};
+const pic = (pose,w,h,x,y,flip) => `<image href="art/${pose}.png" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" transform="translate(${x} ${y})${flip?' scale(-1 1)':''}"/>`;
+function dreidel(x,y,color,tilt,i,k) {
+  return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${k})"><g stroke="#5a3350" stroke-width="1.6" stroke-linejoin="round"><rect x="-3.5" y="-17" width="7" height="13" rx="3" fill="#f1d39a"/><path d="M-10-7H10V7L0 17-10 7Z" fill="${color}"/></g><path d="M5-6H9V7L2 14 5 7Z" fill="#3d1c3a" opacity=".25"/><text x="-1" y="6" font-size="13" font-weight="800" text-anchor="middle" fill="#fff6e6" font-family="Arial,sans-serif">${'נגהפ'[i%4]}</text></g>`;
 }
 
 const items = [
-  ...SUF.map(([x,y]) => ({type:'s',x,y,r:23})),
-  ...DRE.map(([x,y]) => ({type:'d',x,y,r:(x===474&&y===220)?17:22}))
+  ...SUF.map(([x,bottom,ht,hide]) => {
+    const top = bottom - ht*(1-hide), seen = bottom - top;
+    return {type:'s', x, y:Math.round(top+seen/2), r:Math.max(17, Math.round(ht*.52)), top, bottom, ht};
+  }),
+  ...DRE.map(([x,y]) => ({type:'d', x, y, r:17}))
 ].map((it,id) => ({...it,id}));
 const NS = SUF.length, ND = DRE.length;
 
 function itemArt(it, got) {
-  if (it.type === 'd') return letter(it.x, it.y, DRE[it.id-NS][2], it.id-NS);
-  if (got) return sprite(it.x, it.y, 'jump');
-  return sprite(it.x, it.y, it.id%3 ? 'side' : 'front', it.id%3 === 2);
+  if (it.type === 'd') { const d = DRE[it.id-NS]; return dreidel(it.x, it.y, d[2], got ? 0 : d[3], it.id-NS, got ? 1.15 : .74); }
+  if (got) return pic('jump', it.ht*1.25, it.ht*1.25/ASPECT.jump, it.x, it.y);
+  const pose = it.id%3 ? 'side' : 'front', w = it.ht*ASPECT[pose];
+  /* the clip hides the part that is tucked behind something in the poster */
+  return `<clipPath id="c${it.id}"><rect x="${it.x-w}" y="${it.top-4}" width="${w*2}" height="${it.bottom-it.top+4}"/></clipPath><g clip-path="url(#c${it.id})">${pic(pose, w, it.ht, it.x, it.top+it.ht/2, it.id%3 === 2)}</g>`;
 }
 
 /* ---------- state ---------- */
 const svg = document.getElementById('scene');
 const $ = id => document.getElementById(id);
-svg.innerHTML = `<image href="scene-hd.jpg" width="${W}" height="${H}"/>` +
-  items.map(it => `<g id="a${it.id}">${itemArt(it,false)}</g>`).join('') +
+svg.innerHTML = `<image href="scene-v2.jpg" width="${W}" height="${H}"/>` +
+  items.map(it => `<g class="prop" id="a${it.id}">${itemArt(it,false)}</g>`).join('') +
+  `<image id="leaves" href="art/leaves.webp" width="${W}" height="${H}"/>` +
   '<g id="marks"></g>' +
   items.map(it => circ(it.x,it.y,it.r,'transparent',`class="item" data-id="${it.id}"`)).join('');
 const marks = $('marks');
 $('totalS').textContent = NS; $('totalD').textContent = ND;
 $('introText').innerHTML = `${NS} donuts and ${ND} dreidels are hiding.<br>Find them all before time runs out!`;
 
-const KEY = 'sufganiyot-v3';
+const KEY = 'sufganiyot-v5';
 let ended = false;
 let found = new Set(), limit = 480, left = 480, hints = 0, muted = false, running = false;
 try {
@@ -288,14 +280,15 @@ const muteIcon = () => document.querySelectorAll('.snd').forEach(b => { b.classL
 
 /* ---------- drawing ---------- */
 function mark(i, animate) {
-  const it = items[i], el = $('a'+i);
-  el.innerHTML = itemArt(it,true);
-  if (animate) el.classList.add(it.type === 's' ? 'pop' : 'spin');
-  marks.insertAdjacentHTML('beforeend', circ(it.x, it.y+(it.type==='s'?3:2), it.type==='s'?33:it.r+2, 'none', 'class="ring"'));
+  const it = items[i];
+  $('a'+i).innerHTML = '';
+  marks.insertAdjacentHTML('beforeend', `<g class="prop">${itemArt(it,true)}</g>`);
+  if (animate) marks.lastElementChild.classList.add(it.type === 's' ? 'pop' : 'spin');
+  marks.insertAdjacentHTML('beforeend', circ(it.x, it.y, it.r+7, 'none', 'class="ring"'));
 }
 function redraw() {
   marks.innerHTML = '';
-  items.forEach(it => { const el = $('a'+it.id); el.removeAttribute('class'); el.innerHTML = itemArt(it,false); });
+  items.forEach(it => { const el = $('a'+it.id); el.setAttribute('class','prop'); el.innerHTML = itemArt(it,false); });
   found.forEach(i => mark(i,false));
 }
 function showTime() {
