@@ -9,8 +9,8 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Jam Hunt">
 <meta property="og:description" content="54 donuts and 32 dreidels are hiding in the building. Can you find them all before time runs out?">
-<meta property="og:url" content="https://naimantalia-bit.github.io/hanukkah-test/">
-<meta property="og:image" content="https://naimantalia-bit.github.io/hanukkah-test/share.jpg">
+<meta property="og:url" content="https://naimantalia-bit.github.io/jam-hunt/">
+<meta property="og:image" content="https://naimantalia-bit.github.io/jam-hunt/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -377,37 +377,54 @@ function centerOn(x,y) { const r = size(); view.x = x - r.width/view.z/2; view.y
 function initialView() { const r = size(); view.z = Math.max(r.width/W, r.height/H); centerOn(W/2, H/2); }
 
 const pointers = new Map();
-let moved = 0, pinch = 0, downItem = null;
+let moved = 0, pinch = 0, tapping = false;
+const letGo = () => { pointers.clear(); pinch = 0; tapping = false; svg.classList.remove('dragging'); };
 svg.addEventListener('pointerdown', e => {
-  if (!pointers.size) { moved = 0; downItem = e.target.closest('.item'); }
-  else downItem = null;
+  /* a "primary" pointer means no other finger is down, so anything still listed lost its lift event */
+  if (e.isPrimary) letGo();
+  if (!pointers.size) { moved = 0; tapping = true; }
+  else tapping = false;
   pointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
-  svg.setPointerCapture(e.pointerId); pinch = 0;
+  try { svg.setPointerCapture(e.pointerId); } catch(err) {}
+  pinch = 0;
 });
+/* fingers wobble more than a mouse does */
+const slack = e => e.pointerType === 'mouse' ? 8 : 16;
 svg.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId); if (!p) return;
+  if (e.pointerType === 'mouse' && !e.buttons) return letGo();
   const dx = e.clientX-p.x, dy = e.clientY-p.y;
   p.x = e.clientX; p.y = e.clientY;
   moved += Math.abs(dx)+Math.abs(dy);
   if (pointers.size === 1) {
-    if (moved > 8) { svg.classList.add('dragging'); view.x -= dx/view.z; view.y -= dy/view.z; apply(); }
+    if (moved > slack(e)) { svg.classList.add('dragging'); view.x -= dx/view.z; view.y -= dy/view.z; apply(); }
   } else {
     const [a,b] = [...pointers.values()], d = Math.hypot(a.x-b.x,a.y-b.y), r = size();
     if (pinch) zoomAt(d/pinch, (a.x+b.x)/2-r.left, (a.y+b.y)/2-r.top);
     pinch = d; moved = 99;
   }
 });
+/* the nearest thing still hidden wins, even where its tap area overlaps one already found */
+function tap(cx, cy) {
+  if (!running) { if (ended) toast('Game over. Tap ↻ to play again'); return; }
+  const q = new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
+  const near = items.map(it => ({it, d: Math.hypot(it.x-q.x, it.y-q.y) / Math.max(it.r, 14/view.z)}))
+    .filter(o => o.d <= 1).sort((a,b) => a.d - b.d);
+  const hit = near.find(o => !found.has(o.it.id)) || near[0];
+  if (hit) collect(hit.it.id); else sfx.miss();
+}
 function release(e) {
   if (!pointers.delete(e.pointerId)) return;
   pinch = 0; svg.classList.remove('dragging');
-  if (e.type === 'pointerup' && moved <= 8) {
-    if (downItem) collect(+downItem.dataset.id);
-    else if (running) sfx.miss();
-  }
-  if (!pointers.size) downItem = null;
+  if (e.type === 'pointerup' && tapping && moved <= slack(e)) tap(e.clientX, e.clientY);
+  if (!pointers.size) tapping = false;
 }
 svg.addEventListener('pointerup', release);
 svg.addEventListener('pointercancel', release);
+svg.addEventListener('lostpointercapture', e => { if (e.target === svg) release(e); });
+svg.addEventListener('contextmenu', e => { e.preventDefault(); letGo(); });
+addEventListener('blur', letGo);
+document.addEventListener('visibilitychange', letGo);
 svg.addEventListener('wheel', e => {
   e.preventDefault(); const r = size();
   zoomAt(Math.exp(-e.deltaY*.0015), e.clientX-r.left, e.clientY-r.top);
