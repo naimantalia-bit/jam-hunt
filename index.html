@@ -502,7 +502,7 @@ redraw(); refresh(); muteIcon(); initialView();
 <script>
 /* ---------- logo motion: the letters hop one after another and flip over ---------- */
 (() => {
-  const PARTS = [["donut",29,0,373,242],["J",22,168,238,366],["A",179,158,234,373],["M",339,152,291,374],["H",0,482,205,350],["U",146,482,198,348],["N",270,475,215,355],["T",429,458,202,364],["glass",455,538,270,362]], LW = 725, LH = 900, PX = 90, PT = 150, PB = 60, INK = '#1b0e0e';
+  const PARTS = [["donut",29,0,373,242],["J",22,168,238,366],["A",179,158,234,373],["M",339,152,291,374],["H",0,482,205,350],["U",146,482,198,348],["N",270,475,215,355],["T",429,458,202,364],["glass",463,548,262,352]], LW = 725, LH = 900, PX = 90, PT = 150, PB = 60, INK = '#1b0e0e';
   const cv = document.getElementById('logoMotion'), still = document.getElementById('logoStill'), intro = document.getElementById('intro');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
