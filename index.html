@@ -120,6 +120,29 @@
   .card .close svg { width:15px; height:15px; }
   #shareText { width:100%; font:inherit; font-size:15px; color:var(--ink); background:#fff; padding:9px 12px; border:3px solid var(--ink); border-radius:12px; margin-bottom:14px; resize:none; overflow:hidden; }
 
+  /* leaderboard */
+  #trophyBtn { top:2cqh; right:3%; z-index:2; width:min(7.4cqh,13.5cqw); height:min(7.4cqh,13.5cqw); }
+  #trophyBtn svg { width:58%; height:58%; }
+  #board { background:#2a1b4ed9; }
+  .card h3 { font-family:var(--title); font-weight:400; font-size:21px; margin:14px 0 6px; color:var(--night); }
+  #boardTitle { margin-bottom:8px; }
+  .live { font-size:15px !important; margin:0 0 4px !important; color:var(--plum); font-weight:600; }
+  .live b { font-family:var(--title); font-weight:400; font-size:19px; color:var(--jam); }
+  .lb { list-style:none; margin:0; padding:0; text-align:left; }
+  .lb li { display:flex; align-items:center; gap:10px; padding:7px 10px; margin-bottom:6px; border:3px solid var(--ink); border-radius:14px; background:#fff; box-shadow:0 3px 0 var(--ink); }
+  .lb li.me { background:#ffe7a8; }
+  .lb .rk { flex:none; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; background:var(--plum); color:#fff; font-family:var(--title); font-size:15px; }
+  .lb li:nth-child(1) .rk { background:var(--amber); color:var(--ink); }
+  .lb .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:16px; }
+  .lb .nm small { display:block; font-weight:500; font-size:12px; color:#6d5a73; }
+  .lb b { flex:none; font-family:var(--title); font-weight:400; font-size:19px; color:var(--jam); }
+  .lb .empty { display:block; text-align:center; font-size:14px; color:#6d5a73; border-style:dashed; box-shadow:none; }
+  .fine { font-size:12px !important; color:#6d5a73; margin:12px 0 0 !important; }
+  #lbForm { display:grid; gap:8px; margin:4px 0 14px; }
+  #lbForm input { font:inherit; font-size:16px; padding:9px 12px; border:3px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink); }
+  #lbForm small { font-size:12px; color:#6d5a73; }
+  #lbMsg:empty { display:none; }
+
   @media (max-width:600px) {
     header { justify-content:center; gap:6px 12px; padding:4px 8px 11px; }
     h1 img { height:68px; }
@@ -170,6 +193,7 @@
   <div class="tframe">
     <img class="logo" id="logoStill" src="art/logo.webp" alt="Jam Hunt">
     <canvas class="logo" id="logoMotion" role="img" aria-label="Jam Hunt" hidden></canvas>
+    <button id="trophyBtn" class="round grape" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H3.500q0 5 4 5.500M17 5h3.500q0 5-4 5.500" fill="none"/><path d="M12 14v4M8 21h8M9 18h6" fill="none"/></svg></button>
     <p class="ttip" id="introText" aria-live="polite"></p>
     <div class="levels" role="group" aria-label="Game length">
       <button data-min="12" aria-pressed="false">Chill · 12 min</button>
@@ -191,11 +215,37 @@
     <img class="hero" id="endArt" src="art/jump.png" alt="">
     <h2 id="endTitle"></h2>
     <p id="endText"></p>
+    <form id="lbForm" hidden autocomplete="on">
+      <input id="lbName" maxlength="16" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname" required>
+      <input id="lbCity" maxlength="30" placeholder="City" aria-label="City" list="cities" autocomplete="address-level2" required>
+      <datalist id="cities"></datalist>
+      <button id="lbSend" class="grape" type="submit">Add me to the leaderboard</button>
+      <small>Your nickname and city will be shown publicly.</small>
+    </form>
+    <p id="lbMsg" aria-live="polite"></p>
     <textarea id="shareText" rows="2" readonly></textarea>
     <div class="row">
       <button id="copyBtn" class="grape">Copy to share</button>
+      <button id="boardBtn" class="grape">Leaderboard</button>
       <button id="againBtn">Play again</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="board" hidden>
+  <div class="card" role="dialog" aria-labelledby="boardTitle">
+    <button class="close round" id="closeBoard" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    <h2 id="boardTitle">Leaderboard</h2>
+    <p class="live" id="liveStat" aria-live="polite"></p>
+    <div id="onlineBoard" hidden>
+      <h3>Top 5 cities</h3>
+      <ol class="lb" id="cityList"></ol>
+      <h3>Top hunters</h3>
+      <ol class="lb" id="playerList"></ol>
+    </div>
+    <h3>Your best runs</h3>
+    <ol class="lb" id="mineList"></ol>
+    <p class="fine">Score = 100 per find + a bonus for time left − 10 per hint.</p>
   </div>
 </div>
 
@@ -331,6 +381,7 @@ function finish(won) {
   ended = true;
   won ? sfx.win() : sfx.lose();
   save();
+  if (typeof lbFinish === 'function') lbFinish(won);
 }
 function collect(i) {
   if (!running) return;
@@ -498,6 +549,116 @@ $('startBtn').onclick = () => {
 document.querySelectorAll('.levels button').forEach(o => o.setAttribute('aria-pressed', o.dataset.min*60 === limit));
 if (resumed) { $('startLabel').textContent = ''; $('startBtn').setAttribute('aria-label', 'Continue'); document.querySelector('.levels').hidden = true; }
 redraw(); refresh(); muteIcon(); initialView();
+</script>
+<script>
+/* ---------- leaderboard: personal runs are kept on the device, the shared board lives on Supabase ---------- */
+const LB = { url: '', key: '' };   /* paste the project URL and the public "anon" key from Supabase here */
+const LB_ON = !!(LB.url && LB.key);
+const CITIES = ['Tel Aviv','Jerusalem','Haifa','Beer Sheva','Rishon LeZion','Petah Tikva','Ashdod','Netanya','Holon','Bnei Brak','Ramat Gan','Rehovot','Ashkelon','Herzliya','Kfar Saba','Hadera','Modiin','Raanana','Nazareth','Eilat','Givatayim','Bat Yam','Lod','Ramla','Acre','Nahariya','Tiberias','Afula','Kiryat Gat','Hod Hasharon','Beit Shemesh','Safed','Kiryat Shmona','London','New York','Los Angeles','Miami','Toronto','Paris','Berlin','Moscow','Buenos Aires'];
+const MINE_KEY = 'jam-hunt-mine-v1', ME_KEY = 'jam-hunt-me-v1';
+const $$ = id => document.getElementById(id);
+$$('cities').innerHTML = CITIES.map(c => `<option value="${c}">`).join('');
+const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const scoreNow = () => Math.max(0, found.size*100 + Math.round(left/limit*100) - hints*10);
+let lastRun = null, sentRun = false, liveTimer = 0;
+
+async function api(path, init = {}) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(`${LB.url}/rest/v1/${path}`, { ...init, signal: ctl.signal,
+      headers: { apikey: LB.key, Authorization: `Bearer ${LB.key}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+    if (!r.ok) throw new Error(r.status);
+    return init.method === 'POST' ? null : r.json();
+  } finally { clearTimeout(t); }
+}
+const clean = s => s.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim();
+const properCity = s => {
+  const known = CITIES.find(c => c.toLowerCase() === s.toLowerCase());
+  return known || s.toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+};
+
+function lbFinish(won) {
+  lastRun = { score: scoreNow(), found: found.size, secs: limit - left, min: limit/60, won, hints };
+  sentRun = false;
+  const mine = readJSON(MINE_KEY, []);
+  mine.push({ ...lastRun, at: Date.now() });
+  mine.sort((a, b) => b.score - a.score || a.secs - b.secs);
+  writeJSON(MINE_KEY, mine.slice(0, 5));
+  $$('lbMsg').textContent = `Your score: ${lastRun.score}`;
+  const me = readJSON(ME_KEY, {});
+  $$('lbName').value = me.name || ''; $$('lbCity').value = me.city || '';
+  $$('lbSend').disabled = false;
+  $$('lbForm').hidden = !(LB_ON && lastRun.found > 0);
+  if (LB_ON) api('plays', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ min: lastRun.min, found: lastRun.found, won }) }).catch(() => {});
+}
+
+$$('lbForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!lastRun || sentRun) return;
+  const name = clean($$('lbName').value).slice(0, 16), city = properCity(clean($$('lbCity').value).slice(0, 30));
+  if (name.length < 2 || city.length < 2) return ($$('lbMsg').textContent = 'Please add a nickname and a city.');
+  $$('lbSend').disabled = true; sentRun = true;
+  try {
+    await api('scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ name, city, score: lastRun.score, found: lastRun.found, secs: lastRun.secs, min: lastRun.min }) });
+    writeJSON(ME_KEY, { name, city });
+    $$('lbForm').hidden = true;
+    $$('lbMsg').textContent = 'You are on the board! 🎉';
+    openBoard(name, lastRun.score);
+  } catch(err) {
+    sentRun = false; $$('lbSend').disabled = false;
+    $$('lbMsg').textContent = 'Could not reach the leaderboard. Try again in a moment.';
+  }
+};
+
+function fillList(ol, rows, build, emptyText) {
+  ol.replaceChildren();
+  if (!rows.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = emptyText; return ol.append(li); }
+  rows.forEach((r, i) => {
+    const li = document.createElement('li'), { main, sub, score, me } = build(r);
+    li.classList.toggle('me', !!me);
+    li.innerHTML = '<span class="rk"></span><span class="nm"><span></span><small></small></span><b></b>';
+    li.querySelector('.rk').textContent = i + 1;
+    li.querySelector('.nm > span').textContent = main;
+    li.querySelector('small').textContent = sub;
+    li.querySelector('b').textContent = score;
+    ol.append(li);
+  });
+}
+function showMine() {
+  fillList($$('mineList'), readJSON(MINE_KEY, []), r => ({ main: `${r.score} points`, sub: `${r.found} found · ${fmt(r.secs)} · ${r.min} min`, score: r.score }), 'Finish a game to set your first score.');
+}
+async function loadBoard(meName, meScore) {
+  try {
+    const [P, C, G] = await Promise.all([
+      api('scores?select=name,city,score,found,secs&order=score.desc,secs.asc&limit=10'),
+      api('city_board?select=city,best,games&order=best.desc,games.desc&limit=5'),
+      api('game_stats?select=plays,players,cities')]);
+    fillList($$('playerList'), P, r => ({ main: r.name, sub: `${r.city} · ${r.found} found · ${fmt(r.secs)}`, score: r.score, me: meName && r.name === meName && r.score === meScore }), 'No scores yet. Be the first!');
+    fillList($$('cityList'), C, r => ({ main: r.city, sub: `${r.games} ${r.games === 1 ? 'game' : 'games'} · best player's score`, score: r.best }), 'No cities yet.');
+    const g = G[0] || {};
+    $$('liveStat').innerHTML = `<b>${(g.plays || 0).toLocaleString()}</b> games played · <b>${g.cities || 0}</b> ${g.cities === 1 ? 'city' : 'cities'}`;
+    $$('onlineBoard').hidden = false;
+  } catch(e) {
+    $$('liveStat').textContent = 'The shared board is not reachable right now.';
+  }
+}
+function openBoard(meName, meScore) {
+  showMine();
+  $$('board').hidden = false;
+  if (LB_ON) {
+    loadBoard(meName, meScore);
+    clearInterval(liveTimer);
+    liveTimer = setInterval(() => $$('board').hidden ? clearInterval(liveTimer) : loadBoard(meName, meScore), 15000);
+  } else {
+    $$('liveStat').textContent = 'Your scores are saved on this device.';
+  }
+}
+const closeBoard = () => { $$('board').hidden = true; clearInterval(liveTimer); };
+$$('trophyBtn').onclick = $$('boardBtn').onclick = () => openBoard();
+$$('closeBoard').onclick = closeBoard;
+$$('board').addEventListener('click', e => { if (e.target === $$('board')) closeBoard(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$$('board').hidden) closeBoard(); });
 </script>
 <script>
 /* ---------- logo motion: the letters hop one after another and flip over ---------- */
